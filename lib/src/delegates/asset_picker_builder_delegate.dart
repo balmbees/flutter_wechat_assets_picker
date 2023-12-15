@@ -2619,18 +2619,11 @@ class DefaultAssetPickerBuilderDelegate
         value: overlayStyle,
         child: CNP<DefaultAssetPickerProvider>.value(
           value: provider,
-          builder: (BuildContext context, _) => Scaffold(
-            backgroundColor: theme.scaffoldBackgroundColor,
-            body: Stack(
-              fit: StackFit.expand,
-              children: <Widget>[
-                if (isAppleOS(context))
-                  appleOSLayout(context)
-                else
-                  androidLayout(context),
-                permissionOverlay(context),
-              ],
-            ),
+          builder: (BuildContext context, _) => Material(
+            color: theme.canvasColor,
+            child: isAppleOS(context)
+                ? appleOSLayout(context)
+                : androidLayout(context),
           ),
         ),
       ),
