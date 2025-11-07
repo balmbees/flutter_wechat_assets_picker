@@ -171,26 +171,10 @@ class _DirectoryFileAssetPickerState extends State<DirectoryFileAssetPicker> {
                   themeData: AssetPicker.themeData(themeColor),
                 ),
               );
-              final PageRouteBuilder<List<File>> pageRoute =
-                  PageRouteBuilder<List<File>>(
-                pageBuilder: (
-                  BuildContext context,
-                  Animation<double> animation,
-                  Animation<double> secondaryAnimation,
-                ) {
-                  return viewer;
-                },
-                transitionsBuilder: (
-                  BuildContext context,
-                  Animation<double> animation,
-                  Animation<double> secondaryAnimation,
-                  Widget child,
-                ) {
-                  return FadeTransition(opacity: animation, child: child);
-                },
-              );
               final List<File>? result =
-                  await Navigator.of(context).push<List<File>>(pageRoute);
+                  await Navigator.maybeOf(context)?.push<List<File>>(
+                AssetPickerViewerPageRoute(builder: (context) => viewer),
+              );
               if (result != null && result != fileList) {
                 fileList
                   ..clear()
@@ -381,31 +365,25 @@ class FileAssetPickerBuilder
   @override
   Future<void> viewAsset(
     BuildContext context,
-    int index,
-    AssetEntity currentAsset,
+    int? index,
+    File currentAsset,
   ) async {
-    final List<File>? result = await Navigator.of(context).push<List<File>?>(
-      PageRouteBuilder<List<File>>(
-        pageBuilder: (
-          BuildContext context,
-          Animation<double> animation,
-          Animation<double> secondaryAnimation,
-        ) {
-          return AssetPickerViewer<File, Directory>(
-            builder: FileAssetPickerViewerBuilderDelegate(
-              currentIndex: index,
-              previewAssets: provider.selectedAssets,
-              provider: FileAssetPickerViewerProvider(provider.selectedAssets),
-              themeData: AssetPicker.themeData(themeColor),
-              selectedAssets: provider.selectedAssets,
-              selectorProvider: provider,
-            ),
-          );
-        },
+    final Widget viewer = AssetPickerViewer<File, Directory>(
+      builder: FileAssetPickerViewerBuilderDelegate(
+        currentIndex: index ?? provider.selectedAssets.indexOf(currentAsset),
+        previewAssets: provider.selectedAssets,
+        provider: FileAssetPickerViewerProvider(provider.selectedAssets),
+        themeData: AssetPicker.themeData(themeColor),
+        selectedAssets: provider.selectedAssets,
+        selectorProvider: provider,
       ),
     );
+    final List<File>? result =
+        await Navigator.maybeOf(context)?.push<List<File>?>(
+      AssetPickerViewerPageRoute(builder: (context) => viewer),
+    );
     if (result != null) {
-      Navigator.of(context).maybePop(result);
+      Navigator.maybeOf(context)?.maybePop(result);
     }
   }
 
@@ -415,7 +393,7 @@ class FileAssetPickerBuilder
     required List<File> previewAssets,
     List<File>? selectedAssets,
     FileAssetPickerProvider? selectorProvider,
-  }) {
+  }) async {
     final Widget viewer = AssetPickerViewer<File, Directory>(
       builder: FileAssetPickerViewerBuilderDelegate(
         currentIndex: index,
@@ -428,24 +406,9 @@ class FileAssetPickerBuilder
         selectorProvider: selectorProvider,
       ),
     );
-    final PageRouteBuilder<List<File>> pageRoute = PageRouteBuilder<List<File>>(
-      pageBuilder: (
-        BuildContext context,
-        Animation<double> animation,
-        Animation<double> secondaryAnimation,
-      ) {
-        return viewer;
-      },
-      transitionsBuilder: (
-        BuildContext context,
-        Animation<double> animation,
-        Animation<double> secondaryAnimation,
-        Widget child,
-      ) {
-        return FadeTransition(opacity: animation, child: child);
-      },
+    return await Navigator.maybeOf(context)?.push<List<File>?>(
+      AssetPickerViewerPageRoute(builder: (context) => viewer),
     );
-    return Navigator.of(context).push<List<File>?>(pageRoute);
   }
 
   @override
@@ -483,8 +446,7 @@ class FileAssetPickerBuilder
                               child: Column(
                                 children: <Widget>[
                                   Expanded(child: assetsGridBuilder(context)),
-                                  if (!isAppleOS(context))
-                                    bottomActionBar(context),
+                                  bottomActionBar(context),
                                 ],
                               ),
                             ),
@@ -535,11 +497,10 @@ class FileAssetPickerBuilder
                                 Positioned.fill(
                                   child: assetsGridBuilder(context),
                                 ),
-                                if (!isSingleAssetMode || isAppleOS(context))
-                                  PositionedDirectional(
-                                    bottom: 0.0,
-                                    child: bottomActionBar(context),
-                                  ),
+                                PositionedDirectional(
+                                  bottom: 0.0,
+                                  child: bottomActionBar(context),
+                                ),
                               ],
                             ),
                           ),
@@ -772,7 +733,7 @@ class FileAssetPickerBuilder
             ),
             onPressed: () {
               if (provider.isSelectedNotEmpty) {
-                Navigator.of(context).pop(provider.selectedAssets);
+                Navigator.maybeOf(context)?.pop(provider.selectedAssets);
               }
             },
             materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -845,7 +806,7 @@ class FileAssetPickerBuilder
               borderRadius: isAppleOS(context)
                   ? const BorderRadius.vertical(bottom: Radius.circular(10.0))
                   : null,
-              color: theme.colorScheme.background,
+              color: theme.colorScheme.surface,
             ),
             child: w,
           ),
@@ -1028,7 +989,7 @@ class FileAssetPickerBuilder
                     selectorProvider: provider,
                   );
                   if (result != null) {
-                    Navigator.of(context).pop(result);
+                    Navigator.maybeOf(context)?.pop(result);
                   }
                 }
               : null,
@@ -1145,7 +1106,7 @@ class FileAssetPickerBuilder
                 previewAssets: provider.currentAssets,
               );
               if (result != null) {
-                Navigator.of(context).pop(result);
+                Navigator.maybeOf(context)?.pop(result);
               }
             },
             child: AnimatedContainer(
@@ -1188,7 +1149,7 @@ class FileAssetPickerBuilder
               fit: StackFit.expand,
               children: <Widget>[
                 if (isAppleOS(context)) appleOSLayout(c) else androidLayout(c),
-                if (Platform.isIOS) iOSPermissionOverlay(c),
+                permissionOverlay(c),
               ],
             ),
           ),
@@ -1392,7 +1353,7 @@ class FileAssetPickerViewerBuilderDelegate
                     tooltip: MaterialLocalizations.of(
                       context,
                     ).backButtonTooltip,
-                    onPressed: Navigator.of(context).maybePop,
+                    onPressed: Navigator.maybeOf(context)?.maybePop,
                   ),
                 ),
               ),
@@ -1490,7 +1451,8 @@ class FileAssetPickerViewerBuilderDelegate
             ),
             onPressed: () {
               if (provider.isSelectedNotEmpty) {
-                Navigator.of(context).pop(provider.currentlySelectedAssets);
+                Navigator.maybeOf(context)
+                    ?.pop(provider.currentlySelectedAssets);
               }
             },
             materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,

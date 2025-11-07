@@ -7,8 +7,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
-
-import '../constants/extensions.dart';
+import 'package:wechat_picker_library/wechat_picker_library.dart';
 
 /// A custom app bar.
 /// 自定义的顶栏
@@ -88,8 +87,12 @@ class AssetPickerAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   final Semantics Function(Widget appBar)? semanticsBuilder;
 
-  bool canPop(BuildContext context) =>
-      Navigator.of(context).canPop() && automaticallyImplyLeading;
+  bool canPop(BuildContext context) {
+    if (Navigator.maybeOf(context)?.canPop() ?? false) {
+      return automaticallyImplyLeading;
+    }
+    return false;
+  }
 
   double get _barHeight => height ?? kToolbarHeight;
 
@@ -102,7 +105,7 @@ class AssetPickerAppBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
-    final AppBarTheme appBarTheme = theme.appBarTheme;
+    final appBarTheme = theme.appBarTheme;
 
     final Widget? titleWidget;
     if (centerTitle) {
@@ -110,10 +113,12 @@ class AssetPickerAppBar extends StatelessWidget implements PreferredSizeWidget {
     } else {
       titleWidget = title;
     }
+
+    final EdgeInsets padding = MediaQuery.paddingOf(context);
     Widget child = Container(
       width: double.maxFinite,
-      height: _barHeight + MediaQuery.paddingOf(context).top,
-      padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top),
+      height: _barHeight + padding.top,
+      padding: EdgeInsets.only(top: padding.top),
       child: Stack(
         children: <Widget>[
           if (canPop(context))
