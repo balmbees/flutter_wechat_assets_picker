@@ -240,7 +240,6 @@ class AssetPickerDelegate {
           selectionColor: themeColor.withAlpha(100),
           selectionHandleColor: themeColor,
         ),
-        indicatorColor: themeColor,
         appBarTheme: AppBarTheme(
           backgroundColor: Colors.grey[100],
           systemOverlayStyle: const SystemUiOverlayStyle(
@@ -250,15 +249,15 @@ class AssetPickerDelegate {
           iconTheme: IconThemeData(color: Colors.grey[900]),
           elevation: 0,
         ),
-        bottomAppBarTheme: BottomAppBarTheme(
+        bottomAppBarTheme: BottomAppBarThemeData(
           color: Colors.grey[100],
         ),
         buttonTheme: ButtonThemeData(buttonColor: themeColor),
         iconTheme: IconThemeData(color: Colors.grey[900]),
         checkboxTheme: CheckboxThemeData(
-          checkColor: MaterialStateProperty.all(Colors.black),
-          fillColor: MaterialStateProperty.resolveWith((states) {
-            if (states.contains(MaterialState.selected)) {
+          checkColor: WidgetStateProperty.all(Colors.black),
+          fillColor: WidgetStateProperty.resolveWith((states) {
+            if (states.contains(WidgetState.selected)) {
               return themeColor;
             }
             return null;
@@ -268,14 +267,12 @@ class AssetPickerDelegate {
         colorScheme: ColorScheme(
           primary: Colors.grey[50]!,
           secondary: themeColor,
-          background: Colors.grey[50]!,
           surface: Colors.grey[50]!,
           brightness: Brightness.light,
           error: const Color(0xffcf6679),
           onPrimary: Colors.white,
           onSecondary: Colors.grey[100]!,
           onSurface: Colors.black,
-          onBackground: Colors.black,
           onError: Colors.white,
         ),
       );
@@ -293,7 +290,6 @@ class AssetPickerDelegate {
         selectionColor: themeColor.withAlpha(100),
         selectionHandleColor: themeColor,
       ),
-      indicatorColor: themeColor,
       appBarTheme: AppBarTheme(
         backgroundColor: Colors.grey[850],
         systemOverlayStyle: const SystemUiOverlayStyle(
@@ -303,15 +299,15 @@ class AssetPickerDelegate {
         iconTheme: const IconThemeData(color: Colors.white),
         elevation: 0,
       ),
-      bottomAppBarTheme: BottomAppBarTheme(
+      bottomAppBarTheme: BottomAppBarThemeData(
         color: Colors.grey[850],
       ),
       buttonTheme: ButtonThemeData(buttonColor: themeColor),
       iconTheme: const IconThemeData(color: Colors.white),
       checkboxTheme: CheckboxThemeData(
-        checkColor: MaterialStateProperty.all(Colors.white),
-        fillColor: MaterialStateProperty.resolveWith((states) {
-          if (states.contains(MaterialState.selected)) {
+        checkColor: WidgetStateProperty.all(Colors.white),
+        fillColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
             return themeColor;
           }
           return null;
@@ -321,14 +317,12 @@ class AssetPickerDelegate {
       colorScheme: ColorScheme(
         primary: Colors.grey[900]!,
         secondary: themeColor,
-        background: Colors.grey[900]!,
         surface: Colors.grey[900]!,
         brightness: Brightness.dark,
         error: const Color(0xffcf6679),
         onPrimary: Colors.black,
         onSecondary: Colors.grey[850]!,
         onSurface: Colors.white,
-        onBackground: Colors.white,
         onError: Colors.black,
       ),
     );
